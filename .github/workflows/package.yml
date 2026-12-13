@@ -36,7 +36,7 @@ jobs:
     needs: package
     runs-on: ubuntu-latest
     permissions:
-      id-token: write
+      packages: write
     steps:
       - uses: actions/setup-dotnet@v6
         with:
@@ -45,11 +45,7 @@ jobs:
         with:
           name: package
           path: artifacts
-      - uses: NuGet/login@8d196754b4036150537f80ac539e15c2f1028841 # v1
-        id: login
-        with:
-          user: ${{ vars.NUGET_USER }}
-      - name: Publish to NuGet.org
+      - name: Publish to GitHub Packages
         env:
-          NUGET_API_KEY: ${{ steps.login.outputs.NUGET_API_KEY }}
-        run: dotnet nuget push 'artifacts/*.nupkg' --source https://api.nuget.org/v3/index.json --api-key "$NUGET_API_KEY" --skip-duplicate
+          NUGET_API_KEY: ${{ secrets.GITHUB_TOKEN }}
+        run: dotnet nuget push 'artifacts/*.nupkg' --source https://nuget.pkg.github.com/SkyCD/index.json --api-key "$NUGET_API_KEY" --skip-duplicate
