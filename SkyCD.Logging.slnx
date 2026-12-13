@@ -1,0 +1,4 @@
+<Solution>
+    <Project Path="src/SkyCD.Logging/SkyCD.Logging.csproj" />
+    <Project Path="tests/SkyCD.Logging.Tests/SkyCD.Logging.Tests.csproj" />
+</Solution>

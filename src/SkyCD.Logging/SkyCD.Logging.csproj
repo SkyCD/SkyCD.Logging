@@ -1,9 +1,21 @@
 <Project Sdk="Microsoft.NET.Sdk">
+    <ItemGroup>
+        <None Include="../../README.md" Pack="true" PackagePath="/" />
+    </ItemGroup>
     <PropertyGroup>
         <TargetFramework Condition="'$(EnablePlatformLoggingTfms)' != 'true'">net10.0</TargetFramework>
         <TargetFrameworks Condition="'$(EnablePlatformLoggingTfms)' == 'true'">net10.0;net10.0-android35.0;net10.0-ios18.0;net10.0-tvos18.0</TargetFrameworks>
         <ImplicitUsings>disable</ImplicitUsings>
         <Nullable>enable</Nullable>
+        <PackageId>SkyCD.Logging</PackageId>
+        <Version>0.1.0-alpha.1</Version>
+        <Authors>SkyCD contributors</Authors>
+        <Description>Platform-native logging providers for Microsoft.Extensions.Logging.</Description>
+        <PackageLicenseExpression>BSD-2-Clause</PackageLicenseExpression>
+        <PackageProjectUrl>https://github.com/SkyCD/SkyCD.Logging</PackageProjectUrl>
+        <RepositoryUrl>https://github.com/SkyCD/SkyCD.Logging.git</RepositoryUrl>
+        <RepositoryType>git</RepositoryType>
+        <PackageReadmeFile>README.md</PackageReadmeFile>
     </PropertyGroup>
     <ItemGroup>
         <PackageReference Include="Microsoft.Extensions.Logging" Version="11.0.0"/>

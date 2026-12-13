@@ -1,0 +1,22 @@
+name: Build logging package
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+      - run: dotnet restore SkyCD.Logging.slnx --locked-mode
+      - run: dotnet format SkyCD.Logging.slnx --verify-no-changes --no-restore --verbosity minimal
+      - run: dotnet test SkyCD.Logging.slnx -c Release --no-restore
+      - run: dotnet pack src/SkyCD.Logging -c Release --no-build -o artifacts
