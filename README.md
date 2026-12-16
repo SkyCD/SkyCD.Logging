@@ -107,8 +107,6 @@ On a tag the job also verifies that the tag matches the package version with
 - A new NuGet dependency must pass the SkyCD license gate, which rejects GPL, LGPL, AGPL, SSPL-1.0 and CC-BY-NC: <https://github.com/SkyCD/SkyCD/blob/main/docs/legal/dependency-policy.md>.
 - `README.md` is packed into the `.nupkg` as the package readme (`src/SkyCD.Logging/SkyCD.Logging.csproj:3`), so documentation edits reach the feed page too.
 
-The library is licensed under the BSD 2-Clause license in [LICENSE](LICENSE), which the package declares through `PackageLicenseExpression`.
-
 ## Third-party licenses
 
 | Component | Role here | License | Upstream |
