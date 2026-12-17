@@ -6,7 +6,7 @@
 
 # SkyCD.Logging
 
-SkyCD.Logging sends an application's log messages to the log the operating system already keeps. A Windows program writes into the event log that Event Viewer reads, a Mac or iPhone app writes into Apple's unified log, a Linux or FreeBSD program writes into syslog, and an Android build writes into logcat. Someone helping a user therefore opens the tool that came with the system instead of hunting for a file the program left behind.
+SkyCD.Logging sends an application's log messages to the log the operating system already keeps. A Windows program writes into the event log that Event Viewer reads, a Mac or iPhone app creates an Apple unified logging `os_log` handle but currently writes the composed line to standard error, a Linux or FreeBSD program writes into syslog, and an Android build writes into logcat. Someone helping a user therefore opens the tool that came with the system instead of hunting for a file the program left behind.
 
 ## Why this library?
 
@@ -73,7 +73,7 @@ factory.CreateLogger("Startup").LogInformation("Application started.");
 | Platform | Native destination |
 | --- | --- |
 | Windows | Windows Event Log, `Application` log, subsystem as the source name |
-| macOS, iOS, tvOS, watchOS | Apple Unified Logging |
+| macOS, iOS, tvOS, watchOS | Standard error (an `os_log` handle is created but not yet used for writing) |
 | Linux, FreeBSD | Unix syslog socket, when available |
 | Android | Logcat in the Android-specific build |
 
