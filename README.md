@@ -51,8 +51,7 @@ using var factory = new PlatformLoggerFactory("MyApp");
 factory.CreateLogger("Startup").LogInformation("Application started.");
 ```
 
-Omit the subsystem and the factory uses the entry assembly name, falling back to
-`AppDomain.CurrentDomain.FriendlyName` (`src/SkyCD.Logging/PlatformLoggerFactory.cs:60`). The minimum level is a static setting that the constructor reads, so set it before you build the factory:
+Omit the subsystem and the factory uses the entry assembly name, falling back to `AppDomain.CurrentDomain.FriendlyName`. The minimum level is a static setting that the constructor reads, so set it before you build the factory:
 
 ```csharp
 PlatformLoggerFactory.DefaultMinimumLevel = LogLevel.Debug;
@@ -62,7 +61,7 @@ ILogger logger = factory.CreateLogger("Startup");
 logger.LogDebug("Reading configuration from {Path}", "/etc/myapp/config.json");
 ```
 
-`AddProvider` registers your own `ILoggerProvider` next to the platform one, which is how the tests capture output (`tests/SkyCD.Logging.Tests/PlatformLoggerFactoryTests.cs:23`):
+`AddProvider` registers your own `ILoggerProvider` next to the platform one, which is how the tests capture output:
 
 ```csharp
 using var factory = new PlatformLoggerFactory("MyApp");
@@ -77,9 +76,12 @@ factory.CreateLogger("Startup").LogInformation("Application started.");
 | Linux, FreeBSD | Unix syslog socket, when available |
 | Android | Logcat in the Android-specific build |
 
-`CreateLogger` never returns null and delegates to the inner `LoggerFactory`, which `Dispose` disposes along with the platform provider. `DefaultMinimumLevel` defaults to `LogLevel.Information` and is process-wide, so it affects every factory built afterwards. The factory asks the four internal drivers (`WindowsEventLogDriver`, `MacOsUnifiedLogDriver`,
-`UnixSyslogSocketDriver`, `AndroidLogcatDriver`) in turn, caches the first match in a static field, and falls back to
-`NoOpLoggingDriver` (`src/SkyCD.Logging/PlatformLoggerFactory.cs:27`). The factory always adds the .NET debug provider, which is all that remains when no driver matches. The platform loggers compose category, event id and message into one line, append the exception text, return null from `BeginScope`, and skip `LogLevel.None`. On Linux and FreeBSD the line goes to the first existing socket of `/dev/log` and `/var/run/log`; a missing socket or a `SocketException` drops the message rather than throwing. On Android the interop call writes only in a build compiled for the Android target framework. On Apple platforms the provider creates an `os_log` handle from the subsystem and category, but the logger currently writes the composed line to standard error (`src/SkyCD.Logging/Logger/MacOsLogLogger.cs:42`).
+- `CreateLogger` never returns `null` and delegates to the inner `LoggerFactory`, which `Dispose` disposes along with the platform provider.
+- `DefaultMinimumLevel` defaults to `LogLevel.Information` and is process-wide, so it affects every factory built afterwards.
+- The factory picks the first matching platform driver and falls back to a no-op driver. It always adds the .NET debug provider, which is all that remains when no driver matches.
+- Platform loggers compose category, event id and message into one line, append the exception text, return `null` from `BeginScope` and skip `LogLevel.None`.
+- On Linux and FreeBSD the line goes to the first existing socket of `/dev/log` and `/var/run/log`; a missing socket or a `SocketException` drops the message rather than throwing.
+- On Android the interop call writes only in a build compiled for the Android target framework. On Apple platforms the logger writes the composed line to standard error.
 
 ## Testing & Quality
 
