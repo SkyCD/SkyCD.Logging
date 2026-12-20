@@ -19,13 +19,12 @@ those abstractions: the project references no application, no plugin SDK and no 
 
 ## Installation
 
-### From the SkyCD NuGet feed
+### From NuGet.org
 
-The `publish` job in `.github/workflows/package.yml` pushes tagged builds to the SkyCD GitHub Packages feed. GitHub Packages needs a token with the `read:packages` scope even for public packages, so pass one as the password, for example a fine-grained personal access token limited to the SkyCD organization. Add a `packageSourceMapping` section when you keep nuget.org and the SkyCD feed side by side, so the token only goes to `nuget.pkg.github.com`.
+The package is published to [NuGet.org](https://www.nuget.org/packages/SkyCD.Logging) through Trusted Publishing.
 
-```powershell
-dotnet nuget add source https://nuget.pkg.github.com/SkyCD/index.json --name skycd
-dotnet add package SkyCD.Logging --version 0.1.0-alpha.1
+```sh
+dotnet add package SkyCD.Logging --version 0.1.0
 ```
 
 ### From source
@@ -85,7 +84,7 @@ factory.CreateLogger("Startup").LogInformation("Application started.");
 
 ## Testing & Quality
 
-`.github/workflows/package.yml` ("Build logging package") runs one `package` job on `ubuntu-latest` for pushes to `main`, for tags matching `v*`, and for every pull request, in this order:
+`.github/workflows/package.yml` ("Build logging package") runs the `package` job on Linux, Windows and macOS ARM64 for pushes to `main`, for tags matching `v*`, and for every pull request, in this order:
 
 ```sh
 dotnet restore SkyCD.Logging.slnx --locked-mode
@@ -95,7 +94,7 @@ dotnet pack src/SkyCD.Logging -c Release --no-build -o artifacts
 ```
 
 On a tag the job also verifies that the tag matches the package version with
-`test "$GITHUB_REF_NAME" = "v$(dotnet msbuild src/SkyCD.Logging -getProperty:PackageVersion)"`, uploads the `.nupkg`, and the `publish` job pushes it to the SkyCD GitHub Packages feed with `--skip-duplicate`.
+`test "$GITHUB_REF_NAME" = "v$(dotnet msbuild src/SkyCD.Logging -getProperty:PackageVersion)"`, uploads the `.nupkg`, and the `publish` job pushes it to NuGet.org using Trusted Publishing with `--skip-duplicate`.
 
 `actions/setup-dotnet@v6` installs the .NET SDK version the workflow pins, and `global.json` fixes that version with `rollForward: latestFeature` and no prerelease. CI builds the default target only, so the mobile targets behind `-p:EnablePlatformLoggingTfms=true` stay out of the run. `tests/SkyCD.Logging.Tests` uses xUnit 2.9.3, `Microsoft.NET.Test.Sdk` 18.11.0 and `coverlet.collector` 10.1.0, and holds twelve `[Fact]` cases plus one `[Theory]` with two `[InlineData]` rows: logger creation, provider capture, minimum-level filtering, driver selection, subsystem resolution, category-type resolution, and the platform-name constants. `Directory.Build.props` sets `RestorePackagesWithLockFile`, the library and the test project each commit a `packages.lock.json`, and `NuGet.Config` clears the source list before adding nuget.org, which is what makes the locked restore above reproducible. In `src/SkyCD.Logging/SkyCD.Logging.csproj`, `Nullable` is enabled, `ImplicitUsings` is disabled, `InternalsVisibleTo` names `SkyCD.Logging.Tests`, the four Microsoft.Extensions.Logging packages are pinned to `11.0.0`, and [`System.Text.Json`](https://github.com/dotnet/runtime) is pinned to `11.0.1` as the project's override for the transitive version affected by CVE-2026-128145. No analysis level or `TreatWarningsAsErrors` is set, so style comes from `.editorconfig` and `dotnet format`.
 
