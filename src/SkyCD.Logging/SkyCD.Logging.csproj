@@ -8,7 +8,7 @@
         <ImplicitUsings>disable</ImplicitUsings>
         <Nullable>enable</Nullable>
         <PackageId>SkyCD.Logging</PackageId>
-        <Version>0.1.1</Version>
+        <Version>0.1.2</Version>
         <Authors>SkyCD contributors</Authors>
         <PackageTags>logging;ilogger;microsoft-extensions-logging;syslog;eventlog;os-log;cross-platform</PackageTags>
         <PackageIcon>package-icon.png</PackageIcon>
