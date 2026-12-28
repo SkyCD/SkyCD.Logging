@@ -8,7 +8,7 @@
         <ImplicitUsings>disable</ImplicitUsings>
         <Nullable>enable</Nullable>
         <PackageId>SkyCD.Logging</PackageId>
-        <Version>0.1.2</Version>
+        <Version>0.1.3</Version>
         <Authors>SkyCD contributors</Authors>
         <PackageTags>logging;ilogger;microsoft-extensions-logging;syslog;eventlog;os-log;cross-platform</PackageTags>
         <PackageIcon>package-icon.png</PackageIcon>
@@ -26,6 +26,7 @@
         <PackageReference Include="System.Text.Json" Version="11.0.1" />
         <PackageReference Include="Microsoft.Extensions.Logging.Debug" Version="11.0.0"/>
         <PackageReference Include="Microsoft.Extensions.Logging.EventLog" Version="11.0.0"/>
+        <PackageReference Include="Microsoft.Security.Utilities.Core" Version="[1.21.0]" />
     </ItemGroup>
     <ItemGroup>
         <AssemblyAttribute Include="System.Runtime.CompilerServices.InternalsVisibleToAttribute">
