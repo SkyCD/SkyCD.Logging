@@ -2,6 +2,7 @@ using System;
 using System.Reflection;
 using Microsoft.Extensions.Logging;
 using SkyCD.Logging.Drivers;
+using SkyCD.Logging.Logger;
 
 namespace SkyCD.Logging;
 
@@ -70,7 +71,8 @@ public sealed class PlatformLoggerFactory : ILoggerFactory
 
     public ILogger CreateLogger(string categoryName)
     {
-        return inner.CreateLogger(categoryName);
+        ArgumentNullException.ThrowIfNull(categoryName);
+        return new RedactingLogger(inner.CreateLogger(DiagnosticSecretMasker.Sanitize(categoryName)));
     }
 
     public void AddProvider(ILoggerProvider provider)
