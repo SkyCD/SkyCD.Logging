@@ -33,6 +33,30 @@ public sealed class PlatformLoggerFactoryTests
         Assert.Equal("hello", message);
     }
 
+    [Fact]
+    public void CreateLogger_RedactsDiagnosticsBeforeForwardingThemToProviders()
+    {
+        using var factory = new PlatformLoggerFactory("tests.subsystem");
+        using var provider = new CapturingLoggerProvider();
+        factory.AddProvider(provider);
+
+        var logger = factory.CreateLogger("tests.category");
+        using var scope = logger.BeginScope("Connecting to https://admin:{Password}@example.test", "scope-secret");
+        logger.LogError(new EventId(42, "token=event-secret"), new InvalidOperationException("token=exception-secret"),
+            "Request failed with password={Password}", "message-secret");
+
+        Assert.Equal("Connecting to https://admin:***@example.test", Assert.Single(provider.Scopes));
+        var entry = Assert.Single(provider.Entries);
+        Assert.Equal(LogLevel.Error, entry.Level);
+        Assert.Equal(42, entry.EventId.Id);
+        Assert.Equal("token=***", entry.EventId.Name);
+        var expected = "Request failed with password=***" + Environment.NewLine
+            + "System.InvalidOperationException: token=***";
+        Assert.Equal(expected, Assert.Single(provider.Messages));
+        Assert.Equal(expected, entry.State);
+        Assert.Null(entry.Exception);
+    }
+
     [Theory]
     [InlineData(LogLevel.Information, false)]
     [InlineData(LogLevel.Debug, true)]
@@ -130,10 +154,12 @@ public sealed class PlatformLoggerFactoryTests
     private sealed class CapturingLoggerProvider : ILoggerProvider
     {
         public List<string> Messages { get; } = [];
+        public List<object> Scopes { get; } = [];
+        public List<(LogLevel Level, EventId EventId, object? State, Exception? Exception)> Entries { get; } = [];
 
         public ILogger CreateLogger(string categoryName)
         {
-            return new CapturingLogger(Messages);
+            return new CapturingLogger(this);
         }
 
         public void Dispose()
@@ -141,10 +167,11 @@ public sealed class PlatformLoggerFactoryTests
         }
     }
 
-    private sealed class CapturingLogger(List<string> messages) : ILogger
+    private sealed class CapturingLogger(CapturingLoggerProvider provider) : ILogger
     {
         public IDisposable? BeginScope<TState>(TState state) where TState : notnull
         {
+            provider.Scopes.Add(state);
             return null;
         }
 
@@ -165,7 +192,8 @@ public sealed class PlatformLoggerFactoryTests
                 return;
             }
 
-            messages.Add(formatter(state, exception));
+            provider.Messages.Add(formatter(state, exception));
+            provider.Entries.Add((logLevel, eventId, state, exception));
         }
     }
 }
